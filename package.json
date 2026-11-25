@@ -1,0 +1,14 @@
+{
+  "name": "parcel-prep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first eBay shipping weight, dimensional weight, and packing buffer estimator.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

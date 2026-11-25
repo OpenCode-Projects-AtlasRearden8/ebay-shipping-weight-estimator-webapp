@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Estimate parcel weight, dimensional weight, and billable shipping weight for eBay reselling. Local-first, no accounts, no tracking."
+    />
+    <meta name="theme-color" content="#0f3d38" />
+    <title>Parcel Prep — eBay Shipping Weight Estimator</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#calculator">Skip to calculator</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./" aria-label="Parcel Prep home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path
+                d="M5.5 10.8 16 5.2l10.5 5.6v10.4L16 26.8 5.5 21.2V10.8Z"
+                fill="currentColor"
+                opacity=".18"
+              />
+              <path
+                d="M5.5 10.8 16 5.2l10.5 5.6v10.4L16 26.8 5.5 21.2V10.8Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m5.8 10.9 10.2 5.5 10.2-5.5M16 16.4v10"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m12.5 7.8 10.3 5.6"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Parcel Prep</span>
+            <span class="brand-tagline">Shipping weight estimator</span>
+          </span>
+        </a>
+
+        <div class="header-actions">
+          <span class="privacy-badge">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect
+                x="3.25"
+                y="7"
+                width="9.5"
+                height="6.5"
+                rx="1.5"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <path
+                d="M5.4 7V5.5a2.6 2.6 0 0 1 5.2 0V7"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+            </svg>
+            Local only
+          </span>
+
+          <div class="unit-toggle" role="group" aria-label="Unit system">
+            <button
+              type="button"
+              class="unit-button is-active"
+              data-system="imperial"
+              aria-pressed="true"
+            >
+              US
+            </button>
+            <button
+              type="button"
+              class="unit-button"
+              data-system="metric"
+              aria-pressed="false"
+            >
+              Metric
+            </button>
+          </div>
+
+          <button type="button" class="guide-button" id="helpBtn">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle
+                cx="10"
+                cy="10"
+                r="7.25"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <path
+                d="M7.8 7.6a2.35 2.35 0 1 1 3.2 2.2c-.7.3-1 .8-1 1.55v.15"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <circle cx="10" cy="13.9" r=".85" fill="currentColor" />
+            </svg>
+            <span>Guide</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="shell intro" aria-labelledby="pageTitle">
+        <p class="eyebrow">For eBay sellers &amp; resellers</p>
+        <h1 id="pageTitle">Know the weight <em>before</em> you list.</h1>
+        <p class="lede">
+          Estimate the on-scale weight, dimensional weight, and billable weight
+          of a parcel — plus a packing buffer for tape, filler, and the label.
+          Everything stays in your browser.
+        </p>
+      </section>
+
+      <noscript>
+        <p class="shell noscript">
+          Parcel Prep needs JavaScript for live calculations. Nothing is sent
+          anywhere; the app runs entirely on your device.
+        </p>
+      </noscript>
+
+      <div class="shell app-grid" id="calculator">
+        <div class="form-column">
+          <form id="parcelForm" novalidate>
+            <div class="error-summary" id="errorSummary" role="alert" hidden>
+              <strong>Almost there</strong>
+              <ul id="errorList"></ul>
+            </div>
+
+            <section class="card" aria-labelledby="contentsTitle">
+              <div class="card-heading">
+                <div class="heading-group">
+                  <span class="step" aria-hidden="true">1</span>
+                  <h2 id="contentsTitle">What’s in the box?</h2>
+                </div>
+                <p class="section-note">
+                  Weigh each item on a kitchen or postal scale.
+                </p>
+              </div>
+
+              <div class="item-head" aria-hidden="true">
+                <span>Item</span>
+                <span>Weight</span>
+                <span>Qty</span>
+                <span></span>
+              </div>
+
+              <div class="item-list" id="itemList"></div>
+
+              <div class="contents-footer">
+                <button
+                  type="button"
+                  class="button button-secondary"
+                  id="addItem"
+                >
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path
+                      d="M9 4v10M4 9h10"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  Add another item
+                </button>
+                <div class="subtotal">
+                  <span>Contents subtotal</span>
+                  <strong id="contentsSubtotal">—</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="boxTitle">
+              <div class="card-heading">
+                <div class="heading-group">
+                  <span class="step" aria-hidden="true">2</span>
+                  <h2 id="boxTitle">Box &amp; packing</h2>
+                </div>
+                <p class="section-note">
+                  Measure the outside of the box, not the inside.
+                </p>
+              </div>
+
+              <div class="dimension-grid">
+                <div class="field">
+                  <label for="boxLength">Length</label>
+                  <div class="input-suffix">
+                    <input
+                      id="boxLength"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      autocomplete="off"
+                    />
+                    <span class="unit-suffix" data-dim-unit>in</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="boxWidth">Width</label>
+                  <div class="input-suffix">
+                    <input
+                      id="boxWidth"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      autocomplete="off"
+                    />
+                    <span class="unit-suffix" data-dim-unit>in</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="boxHeight">Height</label>
+                  <div class="input-suffix">
+                    <input
+                      id="boxHeight"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      autocomplete="off"
+                    />
+                    <span class="unit-suffix" data-dim-unit>in</span>
+                  </div>
+                </div>
+              </div>
+              <p class="helper">
+                Box volume updates in the estimate. Use the outer dimensions
+                your carrier measures.
+              </p>
+
+              <div class="two-col spaced">
+                <div class="field">
+                  <label for="boxWeight">Empty box weight</label>
+                  <div class="input-combo">
+                    <input
+                      id="boxWeight"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      autocomplete="off"
+                    />
+                    <select id="boxUnit" aria-label="Empty box weight unit"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="suppliesWeight">Packing supplies</label>
+                  <div class="input-combo">
+                    <input
+                      id="suppliesWeight"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      autocomplete="off"
+                    />
+                    <select
+                      id="suppliesUnit"
+                      aria-label="Packing supplies weight unit"
+                    ></select>
+                  </div>
+                  <span class="helper tiny">Tape, filler, label, etc.</span>
+                </div>
+              </div>
+
+              <div class="field top-spaced">
+                <div class="label-row">
+                  <label for="bufferPercent">Packing buffer</label>
+                  <span class="helper-inline">for filler, tape &amp; label</span>
+                </div>
+                <div class="input-suffix buffer-input">
+                  <input
+                    id="bufferPercent"
+                    type="number"
+                    min="0"
+                    max="50"
+                    step="1"
+                    inputmode="decimal"
+                    autocomplete="off"
+                  />
+                  <span class="unit-suffix">%</span>
+                </div>
+                <p class="helper">
+                  A percentage of the contents weight. This covers packing
+                  supplies and small weighing differences. Set it to 0 if you
+                  already weighed every supply.
+                </p>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="carrierTitle">
+              <div class="card-heading">
+                <div class="heading-group">
+                  <span class="step" aria-hidden="true">3</span>
+                  <h2 id="carrierTitle">Carrier settings</h2>
+                </div>
+                <p class="section-note">
+                  Match the divisor and rounding your label provider uses.
+                </p>
+              </div>
+
+              <div class="two-col">
+                <div class="field">
+                  <label for="dimDivisor">DIM divisor</label>
+                  <select id="dimDivisor"></select>
+                </div>
+                <div class="field">
+                  <label for="rounding">Round billable up to</label>
+                  <select id="rounding"></select>
+                </div>
+              </div>
+
+              <div class="field top-spaced" id="customDivisorField" hidden>
+                <label for="customDivisor">Custom divisor</label>
+                <div class="input-suffix">
+                  <input
+                    id="customDivisor"
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    inputmode="decimal"
+                    autocomplete="off"
+                  />
+                  <span class="unit-suffix" id="customDivisorUnit">in³/lb</span>
+                </div>
+              </div>
+
+              <label class="switch-row" for="applyDim">
+                <input type="checkbox" id="applyDim" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-copy">
+                  <strong>Use dimensional weight</strong>
+                  <small>
+                    Compare actual and DIM weight, then bill the greater one.
+                  </small>
+                </span>
+              </label>
+
+              <p class="helper" id="divisorHelper"></p>
+            </section>
+
+            <div class="form-footer">
+              <button type="button" class="text-button" id="resetBtn">
+                Reset form
+              </button>
+              <span class="autosave-note">
+                Changes save automatically in this browser.
+              </span>
+            </div>
+          </form>
+        </div>
+
+        <aside class="results-column">
+          <section class="results-card" aria-labelledby="resultsTitle">
+            <div class="results-top">
+              <div>
+                <h2 class="results-kicker" id="resultsTitle">
+                  Estimated billable weight
+                </h2>
+                <p class="result-billable">
+                  <span id="billableWeight">—</span>
+                  <span class="result-unit" id="billableUnit"></span>
+                </p>
+              </div>
+              <button type="button" class="copy-button" id="copyBtn">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <rect
+                    x="6.2"
+                    y="6.2"
+                    width="8.2"
+                    height="8.2"
+                    rx="1.7"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                  />
+                  <path
+                    d="M11.8 6V4.7c0-.9-.7-1.6-1.6-1.6H4.7c-.9 0-1.6.7-1.6 1.6v5.5c0 .9.7 1.6 1.6 1.6H6"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+
+            <p class="sr-only" id="resultAnnouncement" aria-live="polite" aria-atomic="true"></p>
+
+            <p class="result-pill" id="driverPill">Add an item to begin</p>
+
+            <div class="result-meters">
+              <div class="meter-row" id="actualRow">
+                <div class="meter-label">
+                  <span>Actual weight</span>
+                  <strong id="actualWeight">—</strong>
+                </div>
+                <div class="meter-track">
+                  <span class="meter-fill actual-fill" id="actualBar"></span>
+                </div>
+              </div>
+              <div class="meter-row" id="dimRow">
+                <div class="meter-label">
+                  <span>Dimensional weight</span>
+                  <strong id="dimWeight">—</strong>
+                </div>
+                <div class="meter-track">
+                  <span class="meter-fill dim-fill" id="dimBar"></span>
+                </div>
+              </div>
+            </div>
+
+            <p class="result-note" id="resultNote">
+              The estimate updates as you type.
+            </p>
+
+            <dl class="breakdown">
+              <div>
+                <dt>Contents <span id="itemCountLabel"></span></dt>
+                <dd id="contentsBreakdown">—</dd>
+              </div>
+              <div>
+                <dt>Empty box</dt>
+                <dd id="boxBreakdown">—</dd>
+              </div>
+              <div>
+                <dt>Packing supplies</dt>
+                <dd id="suppliesBreakdown">—</dd>
+              </div>
+              <div>
+                <dt>Packing buffer <span id="bufferLabel"></span></dt>
+                <dd id="bufferBreakdown">—</dd>
+              </div>
+              <div class="breakdown-total">
+                <dt>Actual total</dt>
+                <dd id="actualBreakdown">—</dd>
+              </div>
+            </dl>
+
+            <div class="box-facts">
+              <div>
+                <span>Box volume</span>
+                <strong id="volumeValue">—</strong>
+              </div>
+              <div>
+                <span>DIM divisor</span>
+                <strong id="divisorValue">—</strong>
+              </div>
+              <div>
+                <span>Rounding</span>
+                <strong id="roundingValue">—</strong>
+              </div>
+            </div>
+
+            <p class="estimate-note">
+              Estimates only. Service level, carrier rules, and your label
+              provider can change the final billed weight.
+            </p>
+          </section>
+
+          <section class="card presets-card" aria-labelledby="presetsTitle">
+            <div class="card-heading compact">
+              <div class="heading-group">
+                <h2 id="presetsTitle">Saved presets</h2>
+                <span class="count-pill" id="presetCount">0</span>
+              </div>
+              <p class="section-note">
+                Box and packing setups stay in this browser.
+              </p>
+            </div>
+
+            <div class="preset-list" id="presetList"></div>
+
+            <form class="preset-form" id="presetForm" novalidate>
+              <label for="presetName">Save this setup</label>
+              <div class="preset-form-row">
+                <input
+                  id="presetName"
+                  type="text"
+                  maxlength="60"
+                  placeholder="e.g. Medium box + 8% buffer"
+                  autocomplete="off"
+                />
+                <button
+                  type="submit"
+                  class="button button-primary"
+                  id="savePresetBtn"
+                >
+                  Save
+                </button>
+              </div>
+              <p class="helper" id="storageNote" hidden></p>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <section class="shell math-section" aria-labelledby="mathTitle">
+        <div class="math-intro">
+          <p class="eyebrow">No mystery math</p>
+          <h2 id="mathTitle">The estimate, explained.</h2>
+          <p>
+            Parcel Prep keeps the arithmetic visible. Change any input and the
+            weight, volume, and comparison update instantly.
+          </p>
+        </div>
+
+        <div class="math-grid">
+          <article class="math-card">
+            <span class="math-number" aria-hidden="true">01</span>
+            <h3>Actual weight</h3>
+            <p>
+              Everything that lands on the scale: items, the empty box, packing
+              supplies, and your buffer.
+            </p>
+            <code>contents + box + supplies + buffer</code>
+          </article>
+          <article class="math-card">
+            <span class="math-number" aria-hidden="true">02</span>
+            <h3>Dimensional weight</h3>
+            <p>
+              A space-based weight used by many carriers. Big, light boxes can
+              cost more than their scale weight.
+            </p>
+            <code>L × W × H ÷ divisor</code>
+          </article>
+          <article class="math-card">
+            <span class="math-number" aria-hidden="true">03</span>
+            <h3>Billable weight</h3>
+            <p>
+              The number you use for postage. Parcel Prep takes the greater of
+              actual and DIM, then rounds up.
+            </p>
+            <code>max(actual, DIM) → round up</code>
+          </article>
+        </div>
+
+        <p class="math-footnote">
+          Common US divisors are 166 for USPS and 139 for UPS/FedEx. Metric
+          equivalents are 6,000 and 5,000 cm³/kg. Always confirm the current rule
+          for your service and label provider.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p>
+          Built by <strong>Asdale Dynamics, LLC</strong> for practical,
+          local-first tools.
+        </p>
+        <p>No accounts · no tracking · no uploads</p>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="modal" id="howDialog" aria-labelledby="howTitle">
+      <div class="modal-inner">
+        <form method="dialog">
+          <button class="modal-close" aria-label="Close guide">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path
+                d="m5 5 8 8M13 5l-8 8"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </form>
+
+        <p class="eyebrow">Quick guide</p>
+        <h2 id="howTitle">How Parcel Prep estimates weight</h2>
+
+        <ol class="guide-list">
+          <li>
+            <strong>Add your contents.</strong> Enter each item’s weight and
+            quantity. Mixed ounces and pounds (or grams and kilograms) are fine.
+          </li>
+          <li>
+            <strong>Describe the box.</strong> Use outside dimensions, the empty
+            box weight, and any supplies you already weighed.
+          </li>
+          <li>
+            <strong>Choose a buffer.</strong> A small percentage covers tape,
+            filler, the label, and scale differences. It is not a carrier fee.
+          </li>
+          <li>
+            <strong>Match your carrier.</strong> Pick a DIM divisor and rounding
+            increment. The estimate compares actual and DIM weight.
+          </li>
+        </ol>
+
+        <p class="modal-note">
+          This is an estimating tool, not a carrier quote. DIM rules, service
+          thresholds, and rounding can vary by carrier and label provider.
+          Verify the final weight with your scale and shipping platform.
+        </p>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
